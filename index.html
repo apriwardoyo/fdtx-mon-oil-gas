@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OGM - Oil & Gas Market Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .trend-up { color: #10B981; }
+        .trend-down { color: #EF4444; }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-droplet text-orange-500 text-2xl mr-3"></i>
+                    <span class="font-bold text-xl tracking-tight">OGM <span class="text-orange-500">Monitor</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#" class="bg-gray-800 text-white px-3 py-2 rounded-md text-sm font-medium">Dashboard</a>
+                        <a href="#" class="text-gray-300 hover:text-white hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium">Analytics</a>
+                        <a href="#" class="text-gray-300 hover:text-white hover:bg-gray-700 px-3 py-2 rounded-md text-sm font-medium">News</a>
+                    </div>
+                </div>
+                <div>
+                    <span class="text-xs text-gray-400" id="last-updated">Updating...</span>
+                    <div class="inline-block w-2 h-2 bg-green-500 rounded-full ml-2 animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">Global Market Overview</h1>
+            <p class="text-gray-400">Real-time monitoring harga komoditas energi dunia.</p>
+        </div>
+
+        <!-- Ticker Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="ticker-container">
+            <!-- Cards will be injected by JS -->
+        </div>
+
+        <!-- Chart Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Main Chart -->
+            <div class="lg:col-span-2 glass-panel rounded-xl p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold">Brent Crude Oil Trend (24H)</h2>
+                    <select class="bg-gray-800 border border-gray-700 text-white text-sm rounded-lg focus:ring-orange-500 focus:border-orange-500 block p-2">
+                        <option>1 Hari</option>
+                        <option>1 Minggu</option>
+                        <option>1 Bulan</option>
+                    </select>
+                </div>
+                <div class="relative h-72 w-full">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Market Status / News -->
+            <div class="lg:col-span-1 glass-panel rounded-xl p-6">
+                <h2 class="text-xl font-bold mb-4">Live Updates</h2>
+                <div class="space-y-4 overflow-y-auto h-72 pr-2" id="news-feed">
+                    <!-- News items injected by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="glass-panel p-6 rounded-xl border-l-4 border-orange-500">
+                <div class="text-gray-400 text-sm">Rig Count (Global)</div>
+                <div class="text-2xl font-bold mt-1">1,782</div>
+                <div class="text-green-500 text-sm mt-1"><i class="fa-solid fa-arrow-up"></i> +12 vs Last Week</div>
+            </div>
+            <div class="glass-panel p-6 rounded-xl border-l-4 border-blue-500">
+                <div class="text-gray-400 text-sm">Natural Gas Storage</div>
+                <div class="text-2xl font-bold mt-1">2,890 Bcf</div>
+                <div class="text-red-500 text-sm mt-1"><i class="fa-solid fa-arrow-down"></i> -1.2% Inventory</div>
+            </div>
+            <div class="glass-panel p-6 rounded-xl border-l-4 border-purple-500">
+                <div class="text-gray-400 text-sm">OPEC Output</div>
+                <div class="text-2xl font-bold mt-1">28.1 M bpd</div>
+                <div class="text-gray-400 text-sm mt-1">Stable</div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-gray-800 mt-12 py-8 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-500 text-sm">
+            <p>&copy; 2024 OGM Monitor. Data disediakan untuk tujuan demonstrasi.</p>
+            <p class="mt-2">Deployed on OpenShift</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic (src/app.js content) -->
+    <script>
+        // Data Configuration
+        const commodities = [
+            { id: 'brent', name: 'Brent Crude', price: 82.45, change: 1.2, symbol: 'fa-oil-can', color: 'text-orange-500' },
+            { id: 'wti', name: 'WTI Crude', price: 77.80, change: 0.85, symbol: 'fa-drum-steel', color: 'text-gray-400' },
+            { id: 'ng', name: 'Natural Gas', price: 2.65, change: -0.45, symbol: 'fa-fire', color: 'text-blue-500' },
+            { id: 'heating', name: 'Heating Oil', price: 2.88, change: 0.12, symbol: 'fa-temperature-high', color: 'text-red-500' }
+        ];
+
+        const newsData = [
+            { time: '10:42', text: 'OPEC+ mempertimbangkan pemangkasan produksi lanjutan.' },
+            { time: '09:15', text: 'Inventaris AS menunjukkan penurunan cadangan minyak mentah.' },
+            { time: '08:30', text: 'Permintaan gas alam Eropa meningkat seiring cuaca dingin.' },
+            { time: '07:45', text: 'Pasar Asia dibuka menguat pada sektor energi.' }
+        ];
+
+        // Chart Initialization
+        let mainChart;
+
+        function initChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            // Generate dummy historical data
+            const labels = Array.from({length: 24}, (_, i) => `${i}:00`);
+            const dataPoints = labels.map(() => 80 + Math.random() * 5);
+
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price (USD)',
+                        data: dataPoints,
+                        borderColor: '#f97316',
+                        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af', maxTicksLimit: 8 }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            });
+        }
+
+        // Render Logic
+        function renderTicker() {
+            const container = document.getElementById('ticker-container');
+            container.innerHTML = '';
+
+            commodities.forEach(item => {
+                const isPositive = item.change >= 0;
+                const trendIcon = isPositive ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+                const trendColor = isPositive ? 'text-green-500' : 'text-red-500';
+                const sign = isPositive ? '+' : '';
+
+                const card = document.createElement('div');
+                card.className = 'glass-panel rounded-xl p-5 hover:bg-gray-800 transition duration-300';
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm font-medium">${item.name}</p>
+                            <h3 class="text-2xl font-bold text-white mt-1">$${item.price.toFixed(2)}</h3>
+                        </div>
+                        <div class="p-3 bg-gray-800 rounded-lg">
+                            <i class="fa-solid ${item.symbol} ${item.color} text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm ${trendColor}">
+                        <i class="fa-solid ${trendIcon} mr-2"></i>
+                        <span class="font-bold">${sign}${item.change}%</span>
+                        <span class="text-gray-500 ml-2 text-xs">vs kemarin</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderNews() {
+            const container = document.getElementById('news-feed');
+            container.innerHTML = '';
+            
+            newsData.forEach(news => {
+                const item = document.createElement('div');
+                item.className = 'flex gap-4 p-3 rounded-lg hover:bg-gray-800 transition border-b border-gray-800 last:border-0';
+                item.innerHTML = `
+                    <span class="text-orange-500 text-xs font-mono whitespace-nowrap pt-1">${news.time}</span>
+                    <p class="text-gray-300 text-sm leading-snug">${news.text}</p>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // Simulation Logic (Simulate Live Data)
+        function simulateLiveUpdates() {
+            // Update prices slightly
+            commodities.forEach(c => {
+                const move = (Math.random() - 0.5) * 0.1;
+                c.price = Math.max(0, c.price + move);
+                c.change = c.change + (move * 10); // exaggerating change for visual
+            });
+            renderTicker();
+
+            // Update Chart
+            if (mainChart) {
+                const currentData = mainChart.data.datasets[0].data;
+                const lastPrice = currentData[currentData.length - 1];
+                const newPrice = lastPrice + (Math.random() - 0.5);
+                
+                // Shift data
+                currentData.shift();
+                currentData.push(newPrice);
+                mainChart.update('none'); // 'none' for smooth animation
+            }
+
+            // Update Timestamp
+            const now = new Date();
+            document.getElementById('last-updated').innerText = `Updated: ${now.toLocaleTimeString()}`;
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderTicker();
+            renderNews();
+
+            // Start simulation loop
+            setInterval(simulateLiveUpdates, 3000);
+        });
+    </script>
+</body>
+</html>
